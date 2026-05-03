@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeBat PK — Web Design & Development</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;cursor:none}
+body{background:#0a0a0f;color:#fff;font-family:'Rajdhani',sans-serif;overflow-x:hidden;min-height:100vh}
+
+/* ── Custom Cursor ── */
+#cursor{position:fixed;width:12px;height:12px;background:#ffd700;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width 0.2s,height 0.2s;mix-blend-mode:difference}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(255,215,0,0.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width 0.3s,height 0.3s,border-color 0.3s}
+#cursor-ring.expand{width:60px;height:60px;border-color:rgba(255,215,0,0.9)}
+#cursor.clicked{width:6px;height:6px}
+.trail-dot{position:fixed;width:4px;height:4px;background:#ffd700;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);z-index:99990}
+
+.noise{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");z-index:9999}
+.grid-bg{position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(255,215,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,0,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+nav{position:fixed;top:0;width:100%;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;z-index:100;border-bottom:1px solid rgba(255,215,0,0.1);background:rgba(10,10,15,0.9);backdrop-filter:blur(10px)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:#ffd700}
+.logo span{color:#fff}
+nav ul{list-style:none;display:flex;gap:30px}
+nav ul a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:13px;letter-spacing:2px;text-transform:uppercase;transition:color 0.3s}
+nav ul a:hover{color:#ffd700}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px 40px 40px;position:relative}
+.bat-signal{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:600px;height:600px;background:radial-gradient(circle,rgba(255,215,0,0.04) 0%,transparent 70%);border-radius:50%;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:translate(-50%,-60%) scale(1);opacity:0.5}50%{transform:translate(-50%,-60%) scale(1.1);opacity:1}}
+.tag{font-size:11px;letter-spacing:4px;color:#ffd700;text-transform:uppercase;margin-bottom:20px;opacity:0;animation:fadeUp 0.8s 0.2s forwards}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,10vw,120px);line-height:0.9;letter-spacing:2px;margin-bottom:30px;opacity:0;animation:fadeUp 0.8s 0.4s forwards}
+h1 span{color:#ffd700;display:block}
+.sub{font-size:18px;color:rgba(255,255,255,0.5);max-width:480px;line-height:1.7;margin-bottom:50px;opacity:0;animation:fadeUp 0.8s 0.6s forwards}
+.cta-group{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp 0.8s 0.8s forwards}
+.btn-primary{background:#ffd700;color:#0a0a0f;padding:14px 36px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:3px;text-transform:uppercase;border:none;transition:all 0.3s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-primary:hover{background:#fff;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:#ffd700;padding:14px 36px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:3px;text-transform:uppercase;border:1px solid rgba(255,215,0,0.4);transition:all 0.3s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-outline:hover{border-color:#ffd700;background:rgba(255,215,0,0.05);transform:translateY(-2px)}
+.btn-whatsapp{background:#25D366;color:#fff;padding:14px 36px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:3px;text-transform:uppercase;border:none;transition:all 0.3s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-whatsapp:hover{background:#1ebe5d;transform:translateY(-2px)}
+.services{padding:100px 40px;max-width:1100px;margin:0 auto}
+.section-label{font-size:11px;letter-spacing:4px;color:#ffd700;text-transform:uppercase;margin-bottom:16px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);letter-spacing:2px;margin-bottom:60px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2px}
+.card{background:#0f0f16;padding:36px;border:1px solid rgba(255,215,0,0.08);position:relative;overflow:hidden;transition:all 0.4s}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:#ffd700;transition:height 0.4s}
+.card:hover{background:#13131d;border-color:rgba(255,215,0,0.2);transform:translateY(-4px)}
+.card:hover::before{height:100%}
+.card-icon{width:48px;height:48px;background:rgba(255,215,0,0.08);display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-size:22px}
+.card h3{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:12px;color:#fff}
+.card p{font-size:14px;color:rgba(255,255,255,0.45);line-height:1.8}
+.price-tag{display:inline-block;margin-top:16px;font-size:12px;letter-spacing:2px;color:#ffd700;text-transform:uppercase}
+.why{padding:100px 40px;background:#07070d;border-top:1px solid rgba(255,215,0,0.06);border-bottom:1px solid rgba(255,215,0,0.06)}
+.why-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.why-text h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,64px);letter-spacing:2px;margin-bottom:24px}
+.why-text p{font-size:15px;color:rgba(255,255,255,0.5);line-height:1.9;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.stat{background:#0f0f16;padding:28px;border:1px solid rgba(255,215,0,0.08);text-align:center}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#ffd700;line-height:1}
+.stat-label{font-size:12px;letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:6px}
+.process{padding:100px 40px;max-width:1100px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0}
+.step{padding:36px;border:1px solid rgba(255,215,0,0.08);position:relative;transition:background 0.3s}
+.step:hover{background:#0f0f16}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:64px;color:rgba(255,215,0,0.08);line-height:1;margin-bottom:16px}
+.step h4{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;margin-bottom:10px;color:#ffd700}
+.step p{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.8}
+.cta-band{padding:100px 40px;text-align:center;position:relative;overflow:hidden}
+.cta-band::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(255,215,0,0.05) 0%,transparent 70%);pointer-events:none}
+.cta-band h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,7vw,80px);letter-spacing:2px;margin-bottom:20px}
+.cta-band p{font-size:16px;color:rgba(255,255,255,0.4);margin-bottom:10px;max-width:400px;margin-left:auto;margin-right:auto}
+.contact-info{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:36px}
+.contact-line{font-size:15px;color:#ffd700;letter-spacing:1px}
+.btn-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+footer{padding:30px 40px;border-top:1px solid rgba(255,215,0,0.08);display:flex;justify-content:space-between;align-items:center}
+footer p{font-size:12px;color:rgba(255,255,255,0.25);letter-spacing:1px}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:rgba(255,215,0,0.4)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.why-inner{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}nav ul{display:none}footer{flex-direction:column;gap:10px;text-align:center}#cursor,#cursor-ring{display:none}*{cursor:auto}}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<div class="noise"></div>
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="logo">CodeBat<span> PK</span></div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="bat-signal"></div>
+  <p class="tag">&#9670; Web Design & Development &#9670;</p>
+  <h1>I Build<span>Websites</span>For You</h1>
+  <p class="sub">Fast, modern, and stunning websites that make your business look legendary — delivered from Pakistan to the world.</p>
+  <div class="cta-group">
+    <button class="btn-primary" onclick="document.querySelector('#services').scrollIntoView({behavior:'smooth'})">See My Services</button>
+    <button class="btn-outline" onclick="document.querySelector('#contact').scrollIntoView({behavior:'smooth'})">Get a Free Quote</button>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <p class="section-label">&#9670; What I Offer</p>
+  <h2 class="section-title">Services</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">&#128187;</div>
+      <h3>Business Websites</h3>
+      <p>Professional landing pages and business sites that build trust and convert visitors into customers.</p>
+      <span class="price-tag">&#9670; Starting from $50</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">&#128722;</div>
+      <h3>Online Stores</h3>
+      <p>E-commerce stores with payment integration so you can sell your products 24/7 worldwide.</p>
+      <span class="price-tag">&#9670; Starting from $80</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">&#128241;</div>
+      <h3>Mobile-Ready Design</h3>
+      <p>Every website I build looks perfect on phones, tablets, and desktops — no exceptions.</p>
+      <span class="price-tag">&#9670; Included in all packages</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">&#9889;</div>
+      <h3>Speed & SEO</h3>
+      <p>Fast-loading sites optimized for Google so people actually find your business online.</p>
+      <span class="price-tag">&#9670; Included in all packages</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">&#127775;</div>
+      <h3>Portfolio Sites</h3>
+      <p>Stunning portfolio pages for freelancers, creators, and professionals to showcase their work.</p>
+      <span class="price-tag">&#9670; Starting from $30</span>
+    </div>
+    <div class="card">
+      <div class="card-icon">&#128295;</div>
+      <h3>Edits & Support</h3>
+      <p>Already have a site? I'll fix, update, or redesign any part of it quickly and affordably.</p>
+      <span class="price-tag">&#9670; Starting from $15</span>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="why-inner">
+    <div class="why-text">
+      <p class="section-label">&#9670; Why Choose Me</p>
+      <h2>Serious Work.<br>Real Results.</h2>
+      <p>I'm a passionate web developer delivering high-quality websites at prices that make sense for small businesses and startups worldwide.</p>
+      <p>Quick turnaround, clear communication, and a commitment to making your vision real — every single time.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">48H</div><div class="stat-label">Avg Delivery</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Satisfaction</div></div>
+      <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Hidden Fees</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <p class="section-label">&#9670; How It Works</p>
+  <h2 class="section-title" style="margin-bottom:40px">Simple Process</h2>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><h4>You Contact Me</h4><p>Tell me about your project, your goals, and your budget.</p></div>
+    <div class="step"><div class="step-num">02</div><h4>I Plan It</h4><p>I send you a clear plan, timeline, and price — no surprises.</p></div>
+    <div class="step"><div class="step-num">03</div><h4>I Build It</h4><p>I design and code your site while keeping you updated.</p></div>
+    <div class="step"><div class="step-num">04</div><h4>You Launch</h4><p>Review, approve, and go live. Your business is online.</p></div>
+  </div>
+</section>
+
+<section class="cta-band" id="contact">
+  <p class="section-label" style="margin-bottom:16px">&#9670; Ready To Start?</p>
+  <h2>Let's Build<br>Your Website</h2>
+  <p>Reach out via email or WhatsApp — I reply fast.</p>
+  <div class="contact-info">
+    <span class="contact-line">&#9993; powerlifter204@gmail.com</span>
+    <span class="contact-line">&#128241; +92 307 5779653</span>
+  </div>
+  <div class="btn-row">
+    <button class="btn-primary" onclick="window.location.href='mailto:powerlifter204@gmail.com?subject=Website%20Project%20Inquiry'">Email Me</button>
+    <button class="btn-whatsapp" onclick="window.location.href='https://wa.me/923075779653?text=Hi%2C%20I%20want%20a%20website%20from%20CodeBat%20PK'">WhatsApp Me</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">CodeBat PK</div>
+  <p>&#9670; Crafted in Pakistan &nbsp;|&nbsp; Delivered Worldwide</p>
+</footer>
+
+<script>
+// ── Animated Cursor ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+  spawnTrail(mouseX, mouseY);
+});
+
+// Smooth lagging ring
+(function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+})();
+
+// Expand ring on interactive elements
+document.querySelectorAll('a, button, .card, .step, .stat').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('expand'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('expand'));
+});
+
+// Click shrink
+document.addEventListener('mousedown', () => cursor.classList.add('clicked'));
+document.addEventListener('mouseup', () => cursor.classList.remove('clicked'));
+
+// Gold trail
+const TRAIL = 14;
+const pool = Array.from({length: TRAIL}, () => {
+  const d = document.createElement('div');
+  d.className = 'trail-dot';
+  document.body.appendChild(d);
+  return d;
+});
+let ti = 0;
+function spawnTrail(x, y) {
+  const dot = pool[ti++ % TRAIL];
+  dot.style.left = x + 'px';
+  dot.style.top = y + 'px';
+  dot.style.transition = 'none';
+  dot.style.opacity = '0.55';
+  dot.style.transform = 'translate(-50%,-50%) scale(1)';
+  requestAnimationFrame(() => {
+    dot.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    dot.style.opacity = '0';
+    dot.style.transform = 'translate(-50%,-50%) scale(0)';
+  });
+}
+
+// ── Scroll reveal ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.card, .step, .stat').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
